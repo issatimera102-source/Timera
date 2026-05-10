@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splash360 - Fast Food Cashier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo h2 {
+            font-size: 20px;
+        }
+
+        .logo p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 15px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            margin: 3px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #ccc;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background: white;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .caisse-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .badge-caisse { background: #0077b6; color: white; }
+        .badge-admin { background: #f4a261; color: white; }
+        .badge-online { background: #2ecc71; color: white; }
+
+        /* PRODUCTS GRID */
+        .products-section {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .products-grid {
+            flex: 2;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .grid-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        .product-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* CART PANEL */
+        .cart-panel {
+            flex: 1.2;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+        }
+
+        .cart-item-price {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .cart-supplements {
+            margin-top: 8px;
+            padding-left: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .supplement-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 4px 10px;
+            margin: 3px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: background 0.2s;
+        }
+
+        .supplement-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .cart-total {
+            text-align: right;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Order type buttons */
+        .order-type-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn-order-type {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .btn-order-type:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-order-type.selected {
+            background: #0077b6;
+            border-color: #0077b6;
+            color: white;
+        }
+
+        .btn-order-type.sur-place.selected { background: #2ecc71; border-color: #2ecc71; }
+        .btn-order-type.emporter.selected { background: #f39c12; border-color: #f39c12; }
+        .btn-order-type.livraison.selected { background: #e74c3c; border-color: #e74c3c; }
+
+        .btn-validate {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .btn-validate:hover { background: #27ae60; }
+
+        /* Hidden sections */
+        .hidden { display: none; }
+
+        /* Menu management */
+        .menu-management {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .menu-form {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-form input, .menu-form select {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 100%;
+        }
+
+        .menu-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .menu-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Share buttons */
+        .share-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .share-btn {
+            background: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Print ticket */
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar no-print">
+        <div class="logo">
+            <h2>🍔 Restaurant Mame Diarra</h2>
+            <p>Version en ligne</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showSection('encaissement')">💳 Encaissement</div>
+            <div class="nav-item" onclick="showSection('menu')">🍽️ Gestion Menu</div>
+            <div class="nav-item" onclick="showSection('commandes')">📋 Commandes</div>
+            <div class="nav-item" onclick="showSection('statistiques')">📊 Stats</div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header no-print">
+            <div class="caisse-info">
+                <span class="badge badge-caisse">🏪 Caisse 1</span>
+                <span class="badge badge-admin">👑 ISSA TIMERA</span>
+                <span class="badge badge-online">🌐 En ligne</span>
+            </div>
+            <div class="date" id="dateDisplay"></div>
+        </div>
+
+        <!-- SECTION ENCAISSEMENT -->
+        <div id="encaissement" class="products-section">
+            <div class="products-grid">
+                <div class="grid-title">🍕 Menu</div>
+                <div class="product-buttons" id="productsContainer"></div>
+            </div>
+            <div class="cart-panel">
+                <div class="cart-header">
+                    <strong>🛒 Panier</strong>
+                    <span id="itemCount">0 article(s)</span>
+                </div>
+                <div class="cart-items" id="cartItems"></div>
+                <div class="cart-total">
+                    Total: <span id="cartTotal">0</span> F CFA
+                </div>
+                
+                <div class="order-type-buttons">
+                    <button class="btn-order-type sur-place" onclick="selectOrderType('sur-place', this)">🏠 Sur place</button>
+                    <button class="btn-order-type emporter" onclick="selectOrderType('emporter', this)">🛍️ Emporter</button>
+                    <button class="btn-order-type livraison" onclick="selectOrderType('livraison', this)">🚚 Livraison</button>
+                </div>
+                
+                <button class="btn-validate" onclick="validateOrder()">✅ VALIDER LA COMMANDE</button>
+                <button class="btn-validate" style="background:#e74c3c; margin-top:10px;" onclick="clearCart()">🗑️ Vider panier</button>
+            </div>
+        </div>
+
+        <!-- SECTION GESTION MENU -->
+        <div id="menu" class="menu-management hidden">
+            <div class="menu-form">
+                <h3>➕ Ajouter un produit</h3>
+                <input type="text" id="newProductName" placeholder="Nom du produit">
+                <input type="number" id="newProductPrice" placeholder="Prix (F CFA)">
+                <button class="btn-validate" style="margin-top:0;" onclick="addProduct()">Ajouter au menu</button>
+            </div>
+            <div class="menu-list">
+                <h3>📋 Produits du menu</h3>
+                <div id="menuItemsList"></div>
+            </div>
+        </div>
+
+        <!-- SECTION COMMANDES -->
+        <div id="commandes" class="menu-management hidden">
+            <h3>📋 Historique des commandes</h3>
+            <div id="ordersList" style="background:white; border-radius:15px; padding:20px;"></div>
+        </div>
+
+        <!-- SECTION STATISTIQUES -->
+        <div id="statistiques" class="menu-management hidden">
+            <h3>📊 Statistiques</h3>
+            <div style="background:white; border-radius:15px; padding:20px;">
+                <p>Chiffre d'affaires total: <strong id="statCA">0 F CFA</strong></p>
+                <p>Nombre de commandes: <strong id="statOrders">0</strong></p>
+                <p>Panier moyen: <strong id="statAvg">0 F CFA</strong></p>
+                <hr style="margin: 15px 0;">
+                <p>💡 Les données sont sauvegardées automatiquement</p>
+                <p>🌐 Accessible depuis n'importe quel appareil</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="share-buttons no-print">
+        <button class="share-btn" onclick="shareSite()">📤 Partager</button>
+        <button class="share-btn" onclick="exportData()">💾 Exporter</button>
+    </div>
+
+    <script>
+        // ============ DONNÉES ============
+        let products = [];
+        let cart = [];
+        let orders = [];
+        let totalCA = 0;
+        let orderCounter = 1;
+        let selectedOrderType = null;
+
+        const supplements = [
+            { name: "🍟 Frites", price: 1000 },
+            { name: "🥤 Boisson", price: 1000 },
+            { name: "🧀 Sauce fromage", price: 500 },
+            { name: "🥗 Salade", price: 800 }
+        ];
+
+        function selectOrderType(type, buttonElement) {
+            selectedOrderType = type;
+            document.querySelectorAll('.btn-order-type').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            buttonElement.classList.add('selected');
+        }
+
+        function loadData() {
+            const savedProducts = localStorage.getItem('splash360_products');
+            if(savedProducts) {
+                products = JSON.parse(savedProducts);
+            } else {
+                products = [
+                    { id: 1, name: "FAMILY MIX", price: 15000 },
+                    { id: 2, name: "WINGS X10", price: 5000 },
+                    { id: 3, name: "NUGGETS X6", price: 3000 },
+                    { id: 4, name: "TENDER'S X3", price: 2500 },
+                    { id: 5, name: "TENDERS X5", price: 4500 },
+                    { id: 6, name: "LITTLE TENDER", price: 2300 },
+                    { id: 7, name: "NUGGETS X3", price: 1500 },
+                    { id: 8, name: "WINGS X6", price: 3000 },
+                    { id: 9, name: "NUGGETS X4", price: 1500 }
+                ];
+            }
+
+            const savedOrders = localStorage.getItem('splash360_orders');
+            if(savedOrders) {
+                orders = JSON.parse(savedOrders);
+                totalCA = orders.reduce((sum, o) => sum + o.total, 0);
+                orderCounter = orders.length + 1;
+            }
+
+            renderProducts();
+            renderMenuList();
+            renderOrdersHistory();
+            updateStats();
+        }
+
+        function saveData() {
+            localStorage.setItem('splash360_products', JSON.stringify(products));
+            localStorage.setItem('splash360_orders', JSON.stringify(orders));
+        }
+
+        function exportData() {
+            const data = {
+                products: products,
+                orders: orders,
+                totalCA: totalCA,
+                exportDate: new Date().toISOString()
+            };
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `splash360_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('Données exportées avec succès !');
+        }
+
+        function shareSite() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Splash360 - Restaurant Mame Diarra',
+                    text: 'Système de caisse en ligne',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert('Lien copié dans le presse-papier !');
+            }
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productsContainer');
+            if(!container) return;
+            container.innerHTML = '';
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price.toLocaleString()} F</div>
+                `;
+                card.onclick = () => addToCart(product);
+                container.appendChild(card);
+            });
+        }
+
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.id === product.id && !item.hasSupplements);
+            
+            if(existingItem) {
+                existingItem.quantity++;
+                existingItem.total = existingItem.price * existingItem.quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    total: product.price,
+                    supplements: []
+                });
+            }
+            renderCart();
+        }
+
+        function addSupplementToItem(itemIndex, supplement) {
+            const item = cart[itemIndex];
+            const existingSup = item.supplements.find(s => s.name === supplement.name);
+            
+            if(existingSup) {
+                existingSup.quantity++;
+                existingSup.total = existingSup.price * existingSup.quantity;
+            } else {
+                item.supplements.push({
+                    name: supplement.name,
+                    price: supplement.price,
+                    quantity: 1,
+                    total: supplement.price
+                });
+            }
+            
+            let supplementsTotal = item.supplements.reduce((sum, s) => sum + s.total, 0);
+            item.total = (item.price * item.quantity) + supplementsTotal;
+            renderCart();
+        }
+
+        function removeSupplement(itemIndex, supIndex) {
+            cart[itemIndex].supplements.splice(supIndex, 1);
+            let supplementsTotal = cart[itemIndex].supplements.reduce((sum, s) => sum + s.total, 0);
+            cart[itemIndex].total = (cart[itemIndex].price * cart[itemIndex].quantity) + supplementsTotal;
+            if(cart[itemIndex].quantity === 0 && cart[itemIndex].supplements.length === 0) {
+                cart.splice(itemIndex, 1);
+            }
+            renderCart();
+        }
+
+        function changeQuantity(itemIndex, delta) {
+            const item = cart[itemIndex];
+            const newQty = item.quantity + delta;
+            if(newQty <= 0) {
+                if(item.supplements.length === 0) {
+                    cart.splice(itemIndex, 1);
+                } else {
+                    item.quantity = 0;
+                    let supplementsTotal = item.supplements.reduce((sum, s) => sum + s.total, 0);
+                    item.total = supplementsTotal;
+                }
+            } else {
+                item.quantity = newQty;
+                let supplementsTotal = item.supplements.reduce((sum, s) => sum + s.total, 0);
+                item.total = (item.price * item.quantity) + supplementsTotal;
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const totalSpan = document.getElementById('cartTotal');
+            const countSpan = document.getElementById('itemCount');
+            
+            if(!container) return;
+            
+            let grandTotal = 0;
+            let itemCount = 0;
+            
+            container.innerHTML = '';
+            
+            cart.forEach((item, idx) => {
+                grandTotal += item.total;
+                itemCount += item.quantity;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                
+                let supplementsHtml = '';
+                if(item.supplements.length > 0) {
+                    supplementsHtml = '<div class="cart-supplements">➕ Suppléments:<br>';
+                    item.supplements.forEach((sup, supIdx) => {
+                        supplementsHtml += `&nbsp;&nbsp;${sup.name} x${sup.quantity} = ${sup.total.toLocaleString()} F 
+                                        <button class="supplement-btn" onclick="removeSupplement(${idx}, ${supIdx})">❌</button><br>`;
+                    });
+                    supplementsHtml += '</div>';
+                }
+                
+                let suppBtnsHtml = '<div style="margin-top:8px;">';
+                supplements.forEach(sup => {
+                    suppBtnsHtml += `<button class="supplement-btn" onclick="addSupplementToItem(${idx}, {name:'${sup.name}', price:${sup.price}})">+ ${sup.name}</button>`;
+                });
+                suppBtnsHtml += '</div>';
+                
+                itemDiv.innerHTML = `
+                    <div class="cart-item-main">
+                        <div>
+                            <span class="cart-item-name">${item.name}</span>
+                            <button class="supplement-btn" onclick="changeQuantity(${idx}, -1)">-</button>
+                            <span style="margin:0 8px;">x${item.quantity}</span>
+                            <button class="supplement-btn" onclick="changeQuantity(${idx}, 1)">+</button>
+                        </div>
+                        <div class="cart-item-price">${item.total.toLocaleString()} F</div>
+                    </div>
+                    ${supplementsHtml}
+                    ${suppBtnsHtml}
+                `;
+                container.appendChild(itemDiv);
+            });
+            
+            if(cart.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#999; padding:40px;">Panier vide</div>';
+            }
+            
+            totalSpan.innerText = grandTotal.toLocaleString();
+            countSpan.innerText = itemCount + ' article(s)';
+        }
+
+        function getOrderTypeLabel() {
+            switch(selectedOrderType) {
+                case 'sur-place': return '🏠 Sur place';
+                case 'emporter': return '🛍️ Emporter';
+                case 'livraison': return '🚚 Livraison';
+                default: return 'Non spécifié';
+            }
+        }
+
+        function validateOrder() {
+            if(cart.length === 0) {
+                alert("Le panier est vide !");
+                return;
+            }
+            
+            if(!selectedOrderType) {
+                alert("Veuillez sélectionner un type de commande : Sur place, Emporter ou Livraison");
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.total, 0);
+            const now = new Date();
+            const orderNumber = orderCounter++;
+            const orderDate = now.toLocaleDateString('fr-FR');
+            const orderTime = now.toLocaleTimeString('fr-FR');
+            
+            const order = {
+                id: orderNumber,
+                date: orderDate,
+                time: orderTime,
+                type: selectedOrderType,
+                typeLabel: getOrderTypeLabel(),
+                items: JSON.parse(JSON.stringify(cart)),
+                total: total
+            };
+            
+            orders.unshift(order);
+            totalCA += total;
+            
+            printTicket(order);
+            saveData();
+            
+            cart = [];
+            renderCart();
+            renderOrdersHistory();
+            updateStats();
+            
+            selectedOrderType = null;
+            document.querySelectorAll('.btn-order-type').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            alert(`✅ Commande #${orderNumber} validée !\nType: ${getOrderTypeLabel()}\nTotal: ${total.toLocaleString()} F CFA`);
+        }
+        
+        function printTicket(order) {
+            const printWindow = window.open('', '_blank');
+            let itemsHtml = '';
+            
+            order.items.forEach(item => {
+                itemsHtml += `<p>${item.name} x${item.quantity} = ${(item.price * item.quantity).toLocaleString()} F</p>`;
+                if(item.supplements.length > 0) {
+                    item.supplements.forEach(sup => {
+                        itemsHtml += `<p style="margin-left:20px;">  + ${sup.name} x${sup.quantity} = ${sup.total.toLocaleString()} F</p>`;
+                    });
+                }
+            });
+            
+            const ticketHtml = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Ticket #${order.id}</title>
+                    <style>
+                        body { font-family: monospace; text-align: center; padding: 20px; }
+                        .ticket { max-width: 300px; margin: auto; }
+                        hr { border: 1px dashed #000; }
+                    </style>
+                </head>
+                <body>
+                    <div class="ticket">
+                        <h3>🍔 SPLASH360</h3>
+                        <p>Caisse en ligne</p>
+                        <p>${order.date} - ${order.time}</p>
+                        <p>--------------------------------</p>
+                        <p><strong>Ticket #${order.id}</strong></p>
+                        <p><strong>Type: ${order.typeLabel}</strong></p>
+                        <p>--------------------------------</p>
+                        ${itemsHtml}
+                        <p>--------------------------------</p>
+                        <p><strong>Total: ${order.total.toLocaleString()} F CFA</strong></p>
+                        <p>--------------------------------</p>
+                        <p>Merci de votre visite !</p>
+                        <p>💳 Règlement effectué</p>
+                        <p>================================</p>
+                        <script>window.print(); setTimeout(() => window.close(), 500);<\/script>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(ticketHtml);
+            printWindow.document.close();
+        }
+        
+        function clearCart() {
+            if(confirm("Vider le panier ?")) {
+                cart = [];
+                renderCart();
+                selectedOrderType = null;
+                document.querySelectorAll('.btn-order-type').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+            }
+        }
+        
+        function addProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const price = parseFloat(document.getElementById('newProductPrice').value);
+            
+            if(!name || isNaN(price) || price <= 0) {
+                alert("Veuillez entrer un nom et un prix valide");
+                return;
+            }
+            
+            const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            products.push({ id: newId, name: name, price: price });
+            
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductPrice').value = '';
+            
+            renderProducts();
+            renderMenuList();
+            saveData();
+            alert(`Produit "${name}" ajouté avec succès !`);
+        }
+        
+        function deleteProduct(productId) {
+            if(confirm("Supprimer ce produit ?")) {
+                products = products.filter(p => p.id !== productId);
+                renderProducts();
+                renderMenuList();
+                saveData();
+            }
+        }
+        
+        function renderMenuList() {
+            const container = document.getElementById('menuItemsList');
+            if(!container) return;
+            container.innerHTML = '';
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.className = 'menu-item-row';
+                div.innerHTML = `
+                    <span><strong>${product.name}</strong> - ${product.price.toLocaleString()} F CFA</span>
+                    <button class="supplement-btn" onclick="deleteProduct(${product.id})">❌ Supprimer</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function renderOrdersHistory() {
+            const container = document.getElementById('ordersList');
+            if(!container) return;
+            
+            container.innerHTML = '';
+            if(orders.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">Aucune commande pour le moment</p>';
+                return;
+            }
+            
+            orders.forEach(order => {
+                const div = document.createElement('div');
+                div.style.background = '#f8f9fa';
+                div.style.margin = '10px 0';
+                div.style.padding = '15px';
+                div.style.borderRadius = '10px';
+                
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    itemsHtml += `<div>🍔 ${item.name} x${item.quantity} = ${(item.price * item.quantity).toLocaleString()} F</div>`;
+                    if(item.supplements.length > 0) {
+                        item.supplements.forEach(sup => {
+                            itemsHtml += `<div style="margin-left:20px;">➕ ${sup.name} x${sup.quantity} = ${sup.total.toLocaleString()} F</div>`;
+                        });
+                    }
+                });
+                
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <strong>#${order.id}</strong>
+                        <span>${order.date} ${order.time}</span>
+                    </div>
+                    <div style="margin: 5px 0;"><strong>Type: ${order.typeLabel}</strong></div>
+                    <hr style="margin:10px 0;">
+                    ${itemsHtml}
+                    <hr style="margin:10px 0;">
+                    <div style="text-align:right;"><strong>Total: ${order.total.toLocaleString()} F CFA</strong></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function updateStats() {
+            const caElement = document.getElementById('statCA');
+            const ordersElement = document.getElementById('statOrders');
+            const avgElement = document.getElementById('statAvg');
+            
+            if(caElement) caElement.innerHTML = totalCA.toLocaleString() + ' F CFA';
+            if(ordersElement) ordersElement.innerHTML = orders.length;
+            const avg = orders.length > 0 ? totalCA / orders.length : 0;
+            if(avgElement) avgElement.innerHTML = avg.toLocaleString() + ' F CFA';
+        }
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.products-section, .menu-management').forEach(s => s.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if(event && event.currentTarget) event.currentTarget.classList.add('active');
+            
+            if(sectionId === 'commandes') renderOrdersHistory();
+            if(sectionId === 'menu') renderMenuList();
+            if(sectionId === 'statistiques') updateStats();
+        }
+        
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateElement = document.getElementById('dateDisplay');
+            if(dateElement) dateElement.innerHTML = new Date().toLocaleDateString('fr-FR', options);
+        }
+        
+        loadData();
+        updateDate();
+        setInterval(() => {
+            saveData();
+        }, 30000);
+    </script>
+</body>
+</html>
