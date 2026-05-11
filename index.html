@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Splash360 - Fast Food Cashier</title>
+    <title>Splash360 - Restaurant Mame Diarra</title>
     <style>
         * {
             margin: 0;
@@ -133,7 +133,7 @@
         }
 
         .product-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
             color: white;
             padding: 15px;
             border-radius: 12px;
@@ -202,7 +202,7 @@
         }
 
         .cart-item-price {
-            color: #2ecc71;
+            color: #e67e22;
             font-weight: bold;
         }
 
@@ -234,6 +234,7 @@
             border-top: 2px solid #f0f0f0;
             font-size: 20px;
             font-weight: bold;
+            color: #e67e22;
         }
 
         /* Order type buttons */
@@ -272,7 +273,7 @@
         .btn-order-type.livraison.selected { background: #e74c3c; border-color: #e74c3c; }
 
         .btn-validate {
-            background: #2ecc71;
+            background: #e67e22;
             color: white;
             border: none;
             padding: 14px;
@@ -284,7 +285,7 @@
             width: 100%;
         }
 
-        .btn-validate:hover { background: #27ae60; }
+        .btn-validate:hover { background: #d35400; }
 
         /* Hidden sections */
         .hidden { display: none; }
@@ -362,7 +363,7 @@
     <div class="sidebar no-print">
         <div class="logo">
             <h2>🍔 Restaurant Mame Diarra</h2>
-            <p>Version en ligne</p>
+            <p>Burger | Pizza | Tacos | Fataye</p>
         </div>
         <div class="nav-menu">
             <div class="nav-item active" onclick="showSection('encaissement')">💳 Encaissement</div>
@@ -385,7 +386,7 @@
         <!-- SECTION ENCAISSEMENT -->
         <div id="encaissement" class="products-section">
             <div class="products-grid">
-                <div class="grid-title">🍕 Menu</div>
+                <div class="grid-title">🍕 Notre Menu</div>
                 <div class="product-buttons" id="productsContainer"></div>
             </div>
             <div class="cart-panel">
@@ -449,7 +450,7 @@
     </div>
 
     <script>
-        // ============ DONNÉES ============
+        // ============ NOUVEAUX PRODUITS ============
         let products = [];
         let cart = [];
         let orders = [];
@@ -461,7 +462,8 @@
             { name: "🍟 Frites", price: 1000 },
             { name: "🥤 Boisson", price: 1000 },
             { name: "🧀 Sauce fromage", price: 500 },
-            { name: "🥗 Salade", price: 800 }
+            { name: "🥗 Salade", price: 800 },
+            { name: "🌶️ Sauce piquante", price: 300 }
         ];
 
         function selectOrderType(type, buttonElement) {
@@ -477,16 +479,20 @@
             if(savedProducts) {
                 products = JSON.parse(savedProducts);
             } else {
+                // NOUVEAUX PRODUITS : Burger, Fataye complet, Pizza, Tacos, etc.
                 products = [
-                    { id: 1, name: "FAMILY MIX", price: 15000 },
-                    { id: 2, name: "WINGS X10", price: 5000 },
-                    { id: 3, name: "NUGGETS X6", price: 3000 },
-                    { id: 4, name: "TENDER'S X3", price: 2500 },
-                    { id: 5, name: "TENDERS X5", price: 4500 },
-                    { id: 6, name: "LITTLE TENDER", price: 2300 },
-                    { id: 7, name: "NUGGETS X3", price: 1500 },
-                    { id: 8, name: "WINGS X6", price: 3000 },
-                    { id: 9, name: "NUGGETS X4", price: 1500 }
+                    { id: 1, name: "🍔 Burger Classic", price: 2500 },
+                    { id: 2, name: "🍔 Burger Double", price: 3500 },
+                    { id: 3, name: "🍔 Burger Cheese", price: 2800 },
+                    { id: 4, name: "🥘 Fataye complet", price: 4500 },
+                    { id: 5, name: "🥘 Fataye poulet", price: 4000 },
+                    { id: 6, name: "🍕 Pizza Margherita", price: 5000 },
+                    { id: 7, name: "🍕 Pizza Pepperoni", price: 6000 },
+                    { id: 8, name: "🍕 Pizza 4 fromages", price: 6500 },
+                    { id: 9, name: "🌮 Tacos Classique", price: 3000 },
+                    { id: 10, name: "🌮 Tacos Double viande", price: 4000 },
+                    { id: 11, name: "🌮 Tacos Maxi", price: 5000 },
+                    { id: 12, name: "🍗 Menu Poulet Frites", price: 3500 }
                 ];
             }
 
@@ -529,8 +535,8 @@
         function shareSite() {
             if (navigator.share) {
                 navigator.share({
-                    title: 'Splash360 - Restaurant Mame Diarra',
-                    text: 'Système de caisse en ligne',
+                    title: 'Restaurant Mame Diarra',
+                    text: 'Système de caisse en ligne - Burger, Pizza, Tacos, Fataye',
                     url: window.location.href
                 });
             } else {
@@ -764,8 +770,8 @@
                 </head>
                 <body>
                     <div class="ticket">
-                        <h3>🍔 SPLASH360</h3>
-                        <p>Caisse en ligne</p>
+                        <h3>🍔 Restaurant Mame Diarra</h3>
+                        <p>Burger | Pizza | Tacos | Fataye</p>
                         <p>${order.date} - ${order.time}</p>
                         <p>--------------------------------</p>
                         <p><strong>Ticket #${order.id}</strong></p>
@@ -778,6 +784,8 @@
                         <p>Merci de votre visite !</p>
                         <p>💳 Règlement effectué</p>
                         <p>================================</p>
+                        <p>Restaurant Mame Diarra</p>
+                        <p>Tel: XX XXX XX XX</p>
                         <script>window.print(); setTimeout(() => window.close(), 500);<\/script>
                     </div>
                 </body>
